@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VendorBridge — Procurement Made Smarter.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050816;
+            --panel-bg: rgba(10, 15, 30, 0.7);
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --glow-blue: rgba(59, 130, 246, 0.15);
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-display: 'Space Grotesk', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-dark);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient Lighting Mesh */
+        .ambient-glows {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 250vh;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .glow-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(160px);
+            opacity: 0.15;
+            mix-blend-mode: screen;
+        }
+
+        .blob-1 { top: -5%; left: -10%; width: 600px; height: 600px; background: var(--accent-blue); }
+        .blob-2 { top: 15%; right: -5%; width: 700px; height: 700px; background: var(--accent-purple); }
+        .blob-3 { top: 50%; left: 20%; width: 500px; height: 500px; background: var(--accent-blue); }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Scroll Animation States */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-on-scroll.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==================== STICKY NAVIGATION BAR ==================== */
+        .navbar-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            transition: background-color 0.3s, border-color 0.3s, backdrop-filter 0.3s;
+            border-bottom: 1px solid transparent;
+        }
+
+        .navbar-wrapper.scrolled {
+            background-color: rgba(5, 8, 22, 0.75);
+            border-color: var(--panel-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 76px;
+        }
+
+        .logo-frame {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 22px;
+            height: 22px;
+            background: var(--accent-gradient);
+            border-radius: 5px;
+            box-shadow: 0 0 12px var(--accent-blue);
+        }
+
+        .nav-links-box {
+            display: flex;
+            align-items: center;
+            gap: 2.2rem;
+            list-style: none;
+        }
+
+        .nav-links-box a {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.25s;
+        }
+
+        .nav-links-box a:hover { color: #fff; }
+
+        .nav-auth-group {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .btn-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: color 0.25s;
+        }
+        .btn-link:hover { color: #fff; }
+
+        .btn-solid-premium {
+            background: #fff;
+            color: var(--bg-dark);
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .btn-solid-premium:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.12);
+        }
+
+        /* ==================== HERO SECTION ==================== */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 130px 0 60px 0;
+            text-align: center;
+        }
+
+        .hero-title-block h1 {
+            font-family: var(--font-display);
+            font-size: 4.8rem;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -2.5px;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 50%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-title-block p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            max-width: 740px;
+            margin: 0 auto 2.5rem auto;
+            line-height: 1.6;
+        }
+
+        .hero-action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-bottom: 4.5rem;
+        }
+
+        .btn-gradient-fill {
+            background: var(--accent-gradient);
+            color: #fff;
+            padding: 13px 26px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .btn-gradient-fill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-outline-glass {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 13px 26px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.25s, border-color 0.25s;
+        }
+        .btn-outline-glass:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Realistic Procurement Dashboard Viewport */
+        .hero-dashboard-container {
+            width: 100%;
+            max-width: 1140px;
+            background: radial-gradient(circle at top left, rgba(255,255,255,0.04), transparent), var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            text-align: left;
+        }
+
+        .dashboard-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .dash-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dash-window-dots {
+            display: flex;
+            gap: 6px;
+        }
+        .dash-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+
+        .procurement-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 1.5rem;
+        }
+
+        .procure-kpi-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 4px; }
+        .kpi-value { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: #fff; }
+
+        /* AI Recommendation Blueprint widget */
+        .ai-recommendation-widget {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%), rgba(255,255,255,0.01);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .ai-widget-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .ai-badge {
+            background: rgba(139, 92, 246, 0.15);
+            color: #c084fc;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .ai-vendor-profile-row {
+            display: grid;
+            grid-template-columns: 1.5fr repeat(4, 1fr);
+            gap: 20px;
+            align-items: center;
+        }
+
+        .vendor-main-meta h4 { font-size: 1.1rem; color: #fff; margin-bottom: 2px; }
+        .vendor-main-meta p { font-size: 0.8rem; color: var(--text-muted); }
+
+        .metric-pill-box {
+            display: flex;
+            flex-direction: column;
+        }
+        .metric-pill-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px; }
+        .metric-pill-value { font-size: 0.95rem; font-weight: 600; color: #fff; }
+
+        /* ==================== PROBLEM SECTION ==================== */
+        .section-padding {
+            padding: 100px 0;
+        }
+
+        .section-center-heading {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 4.5rem auto;
+        }
+
+        .section-tagline {
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.6rem;
+            display: inline-block;
+        }
+
+        .section-center-heading h2 {
+            font-family: var(--font-display);
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: #fff;
+        }
+
+        .problem-structural-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .problem-card-item {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 2.2rem 2rem;
+        }
+
+        .problem-icon-wrapper {
+            width: 42px;
+            height: 42px;
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: var(--error);
+        }
+
+        .problem-card-item h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #fff;
+        }
+
+        .problem-card-item p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+
+        /* ==================== SOLUTION SECTION ==================== */
+        .solutions-features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .glass-solution-card {
+            background: rgba(10, 15, 30, 0.4);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 2.5rem 2rem;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .glass-solution-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.08);
+        }
+
+        .solution-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            background: rgba(59, 130, 246, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.75rem;
+            color: var(--accent-blue);
+        }
+
+        .glass-solution-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #fff;
+        }
+
+        .glass-solution-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+
+        /* ==================== WORKFLOW SECTION ==================== */
+        .workflow-timeline-track {
+            position: relative;
+            margin-top: 4rem;
+        }
+
+        .timeline-connecting-vector {
+            position: absolute;
+            top: 24px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, var(--accent-blue) 0%, var(--accent-purple) 70%, transparent 100%);
+            z-index: 1;
+        }
+
+        .timeline-steps-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .workflow-step-node {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .node-index-marker {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-dark);
+            border: 1px solid var(--panel-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .workflow-step-node:hover .node-index-marker {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px var(--accent-blue);
+        }
+
+        .node-title { font-size: 0.95rem; font-weight: 600; color: #fff; margin-bottom: 0.5rem; }
+        .node-description { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+
+        /* ==================== ANALYTICS SECTION ==================== */
+        .analytics-block-frame {
+            background: rgba(10, 15, 30, 0.3);
+            border-top: 1px solid var(--panel-border);
+            border-bottom: 1px solid var(--panel-border);
+            padding: 90px 0;
+        }
+
+        .analytics-layout-split {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .analytics-kpi-subgrid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .analytics-interactive-dashboard {
+            background: rgba(5, 8, 22, 0.5);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 1.5rem;
+        }
+
+        .chart-mock-box {
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        .chart-mock-box:last-child { margin-bottom: 0; }
+
+        .chart-mock-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        /* Fake data renders */
+        .chart-bar-series {
+            height: 80px;
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+        }
+        .series-bar {
+            flex: 1;
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 3px 3px 0 0;
+            height: 0;
+            transition: height 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .series-bar.highlight { background: var(--accent-gradient); }
+
+        .chart-donut-distribution {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+
+        .donut-mock-svg {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-blue) 0% 60%, var(--accent-purple) 60% 85%, rgba(255,255,255,0.05) 85% 100%);
+        }
+
+        .donut-legends {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-main);
+        }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        /* ==================== VENDOR SHOWCASE SECTION ==================== */
+        .vendor-showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .vendor-profile-card {
+            background: rgba(10, 15, 30, 0.4);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+        }
+
+        .vendor-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+        }
+
+        .vendor-title-meta h3 { font-size: 1.1rem; color: #fff; margin-bottom: 2px; }
+        .vendor-title-meta span { font-size: 0.78rem; color: var(--text-muted); background: rgba(255,255,255,0.03); padding: 2px 8px; border-radius: 4px; }
+
+        .vendor-rating-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--warning);
+        }
+
+        .vendor-performance-metrics-box {
+            border-top: 1px solid rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            padding: 1rem 0;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .offered-products-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .product-tag {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.03);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        /* ==================== AI RECOMMENDATION SECTION ==================== */
+        .ai-visualization-panel {
+            background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.1), transparent), rgba(10, 15, 30, 0.4);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 16px;
+            padding: 3rem;
+        }
+
+        .ai-split-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .ai-engine-metrics-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .engine-metric-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .engine-metric-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+        .engine-metric-meta span:first-child { color: var(--text-main); font-weight: 500; }
+        .engine-metric-meta span:last-child { color: #fff; font-weight: 600; }
+
+        .engine-progress-bar-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .engine-progress-bar-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* ==================== TESTIMONIALS SECTION ==================== */
+        .testimonials-structural-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .testimonial-glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .testimonial-text-quote {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-style: italic;
+            margin-bottom: 2rem;
+        }
+
+        .user-identity-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-placeholder {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+        }
+
+        .user-profile-info h4 { font-size: 0.9rem; font-weight: 600; color: #fff; }
+        .user-profile-info p { font-size: 0.78rem; color: var(--text-muted); }
+
+        /* ==================== CALL TO ACTION SECTION ==================== */
+        .cta-banner-wrapper {
+            background: radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.12), transparent 60%), rgba(10, 15, 30, 0.5);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 5.5rem 3rem;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .cta-banner-wrapper h2 {
+            font-family: var(--font-display);
+            font-size: 3.2rem;
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            color: #fff;
+            margin-bottom: 1.2rem;
+        }
+
+        .cta-banner-wrapper p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 620px;
+            margin: 0 auto 2.5rem auto;
+            line-height: 1.6;
+        }
+
+        .cta-buttons-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+        }
+
+        /* ==================== FOOTER ==================== */
+        .footer-outer-wrapper {
+            border-top: 1px solid var(--panel-border);
+            padding: 80px 0 40px 0;
+            background-color: #03050c;
+        }
+
+        .footer-links-grid {
+            display: grid;
+            grid-template-columns: 1.5fr repeat(4, 1fr);
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        .footer-brand-meta p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.6;
+            margin-top: 1rem;
+            max-width: 240px;
+        }
+
+        .footer-links-column h4 {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            margin-bottom: 1.2rem;
+        }
+
+        .footer-links-column ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .footer-links-column ul a {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-links-column ul a:hover { color: #fff; }
+
+        .footer-bottom-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            padding-top: 30px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .footer-social-icons-box {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .footer-social-icons-box a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-social-icons-box a:hover { color: #fff; }
+
+        @media (max-width: 1024px) {
+            .hero-title-block h1 { font-size: 3.8rem; }
+            .problem-structural-grid, .solutions-features-grid, .vendor-showcase-grid, .testimonials-structural-grid { grid-template-columns: repeat(2, 1fr); }
+            .timeline-steps-grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+            .timeline-connecting-vector { display: none; }
+            .analytics-layout-split, .ai-split-layout { grid-template-columns: 1fr; }
+            .procurement-cards-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links-box { display: none; }
+            .hero-title-block h1 { font-size: 2.8rem; }
+            .problem-structural-grid, .solutions-features-grid, .vendor-showcase-grid, .testimonials-structural-grid { grid-template-columns: 1fr; }
+            .timeline-steps-grid { grid-template-columns: repeat(2, 1fr); }
+            .procurement-cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .ai-vendor-profile-row { grid-template-columns: 1fr; gap: 12px; }
+            .footer-links-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glows">
+        <div class="glow-blob blob-1"></div>
+        <div class="glow-blob blob-2"></div>
+        <div class="glow-blob blob-3"></div>
+    </div>
+
+    <nav class="navbar-wrapper" id="stickyNavbar">
+        <div class="container nav-inner">
+            <a href="#" class="logo-frame">
+                <div class="logo-icon"></div>
+                VendorBridge
+            </a>
+            <ul class="nav-links-box">
+                <li><a href="#">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#workflow">Workflow</a></li>
+                <li><a href="#analytics">Analytics</a></li>
+                <li><a href="#vendors">Vendors</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-auth-group">
+                <a href="auth.html" class="btn-link">Login</a>
+                <a href="auth.html?mode=signup" class="btn-link">Register</a>
+                <a href="auth.html" class="btn-solid-premium">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="container hero-section">
+        <div class="hero-title-block">
+            <h1>Procurement Made Smarter.</h1>
+            <p>VendorBridge streamlines enterprise procurement cycles. Manage requirements, compare multiple vendor quotations, evaluate risk scoring data, and orchestrate optimal sourcing choices through targeted recommendation matching.</p>
+        </div>
+        <div class="hero-action-buttons">
+            <a href="auth.html" class="btn-gradient-fill">Start Now</a>
+            <a href="auth.html" class="btn-outline-glass">Explore Platform</a>
+        </div>
+
+        <div class="hero-dashboard-container">
+            <div class="dashboard-header-bar">
+                <div class="dash-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--accent-blue);"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                    Procurement Node Control Panel
+                </div>
+                <div class="dash-window-dots">
+                    <div class="dash-dot"></div><div class="dash-dot"></div><div class="dash-dot"></div>
+                </div>
+            </div>
+            
+            <div class="procurement-cards-grid">
+                <div class="procure-kpi-card">
+                    <div class="kpi-label">Active Vendors</div>
+                    <div class="kpi-value">512</div>
+                </div>
+                <div class="procure-kpi-card">
+                    <div class="kpi-label">Open Requirements</div>
+                    <div class="kpi-value">34</div>
+                </div>
+                <div class="procure-kpi-card">
+                    <div class="kpi-label">Quotations Received</div>
+                    <div class="kpi-value">1,204</div>
+                </div>
+                <div class="procure-kpi-card">
+                    <div class="kpi-label">Orders Generated</div>
+                    <div class="kpi-value">842</div>
+                </div>
+                <div class="procure-kpi-card">
+                    <div class="kpi-label">Avg Supplier Score</div>
+                    <div class="kpi-value" style="color:var(--success);">94.2%</div>
+                </div>
+            </div>
+
+            <div class="ai-recommendation-widget">
+                <div class="ai-widget-header">
+                    <div class="ai-badge">AI Recommended Vendor</div>
+                </div>
+                <div class="ai-vendor-profile-row">
+                    <div class="vendor-main-meta">
+                        <h4>Tech Solutions Pvt Ltd</h4>
+                        <p>Category: Enterprise Hardware Infrastructure</p>
+                    </div>
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Match Score</div>
+                        <div class="metric-pill-value" style="color:var(--accent-purple);">94%</div>
+                    </div>
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Vendor Rating</div>
+                        <div class="metric-pill-value">4.8 / 5</div>
+                    </div>
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Delivery Reliability</div>
+                        <div class="metric-pill-value">98%</div>
+                    </div>
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Price Comp.</div>
+                        <div class="metric-pill-value">91%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-padding">
+        <div class="section-center-heading reveal-on-scroll">
+            <span class="section-tagline">Operational Pitfalls</span>
+            <h2>Procurement Shouldn't Be This Difficult</h2>
+        </div>
+        <div class="problem-structural-grid">
+            <div class="problem-card-item reveal-on-scroll">
+                <div class="problem-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <h3>Manual Vendor Tracking</h3>
+                <p>Relying on static data files and manual validation logs limits scaling velocity and introduces systematic data tracking overhead errors.</p>
+            </div>
+            <div class="problem-card-item reveal-on-scroll">
+                <div class="problem-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                </div>
+                <h3>Complex Quote Comparison</h3>
+                <p>Sifting through mismatched pricing line-items and varying compliance parameters causes long review cycles and delays optimization efforts.</p>
+            </div>
+            <div class="problem-card-item reveal-on-scroll">
+                <div class="problem-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <h3>Delayed Sourcing Cycles</h3>
+                <p>Communication bottlenecks across distributed operational channels lead to inventory friction points and high operational overhead costs.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-padding" id="features">
+        <div class="section-center-heading reveal-on-scroll">
+            <span class="section-tagline">Integrated Architecture</span>
+            <h2>One Platform For Complete Procurement Management</h2>
+        </div>
+        <div class="solutions-features-grid">
+            <div class="glass-solution-card reveal-on-scroll">
+                <div class="solution-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                </div>
+                <h3>Requirement Management</h3>
+                <p>Create, systematically track, and optimize complex operational procurement requirements within a clean, version-controlled repository matrix.</p>
+            </div>
+            <div class="glass-solution-card reveal-on-scroll">
+                <div class="solution-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                </div>
+                <h3>Vendor Marketplace</h3>
+                <p>Instantly connect with thoroughly audited corporate vendor networks matched cleanly by compliance parameters and geographic support regions.</p>
+            </div>
+            <div class="glass-solution-card reveal-on-scroll">
+                <div class="solution-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                </div>
+                <h3>Quotation Comparison</h3>
+                <p>Ingest distributed vendor bidding quotes into a normalized tracking table interface to audit variations in pricing structures automatically.</p>
+            </div>
+            <div class="glass-solution-card reveal-on-scroll">
+                <div class="solution-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                </div>
+                <h3>AI Vendor Recommendations</h3>
+                <p>Leverage algorithmic calculation passes tracking structural performance records, reliability trends, and price metrics to discover ideal partners.</p>
+            </div>
+            <div class="glass-solution-card reveal-on-scroll">
+                <div class="solution-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </div>
+                <h3>Order Management</h3>
+                <p>Convert approved quotation records into procurement purchase orders with standardized parameter definitions linked to tracking nodes.</p>
+            </div>
+            <div class="glass-solution-card reveal-on-scroll">
+                <div class="solution-icon-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </div>
+                <h3>Vendor Performance Tracking</h3>
+                <p>Monitor delivery timelines, fulfillment accuracy rates, and operational quality indicators via persistent analytical logging layers.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-padding" id="workflow">
+        <div class="section-center-heading reveal-on-scroll">
+            <span class="section-tagline">Execution Flow</span>
+            <h2>How VendorBridge Works</h2>
+        </div>
+        <div class="workflow-timeline-track reveal-on-scroll">
+            <div class="timeline-connecting-vector"></div>
+            <div class="timeline-steps-grid">
+                <div class="workflow-step-node">
+                    <div class="node-index-marker">01</div>
+                    <div class="node-title">Post Requirement</div>
+                    <div class="node-description">Buyer logs comprehensive procurement requirement metadata parameters into the network.</div>
+                </div>
+                <div class="workflow-step-node">
+                    <div class="node-index-marker">02</div>
+                    <div class="node-title">Receive Quotes</div>
+                    <div class="node-description">Verified regional suppliers receive alerts and instantly file standardized structural bids.</div>
+                </div>
+                <div class="workflow-step-node">
+                    <div class="node-index-marker">03</div>
+                    <div class="node-title">Compare Offers</div>
+                    <div class="node-description">The interface normalizes submitted parameters to enable immediate commercial analytics reviews.</div>
+                </div>
+                <div class="workflow-step-node">
+                    <div class="node-index-marker">04</div>
+                    <div class="node-title">AI Recommendation</div>
+                    <div class="node-description">The matching validation engine evaluates risk indicators to surface top optimal vendor scores.</div>
+                </div>
+                <div class="workflow-step-node">
+                    <div class="node-index-marker">05</div>
+                    <div class="node-title">Generate Order</div>
+                    <div class="node-description">Seamlessly authorize selections to mint standardized enterprise purchase order files.</div>
+                </div>
+                <div class="workflow-step-node">
+                    <div class="node-index-marker">06</div>
+                    <div class="node-title">Track Performance</div>
+                    <div class="node-description">Monitor supply lifecycles and record performance data metrics into the vendor's profile ledger.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="analytics-block-frame" id="analytics">
+        <div class="container analytics-layout-split">
+            <div class="analytics-text-sidebar reveal-on-scroll">
+                <span class="section-tagline">Data Telemetry</span>
+                <h2 style="font-family: var(--font-display); font-size: 2.4rem; color: #fff; margin-bottom: 1.2rem;">Procurement Insights At A Glance</h2>
+                <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; margin-bottom: 2rem;">Access real-time pipeline visibility metrics. Track spend structures, monitor requirement trend logs, and capture supplier execution timelines through automatically refreshed charting interfaces.</p>
+                
+                <div class="analytics-kpi-subgrid">
+                    <div class="procure-kpi-card">
+                        <div class="kpi-label">Total Volume Saved</div>
+                        <div class="kpi-value" style="color:var(--success);">$428K</div>
+                    </div>
+                    <div class="procure-kpi-card">
+                        <div class="kpi-label">Active Sourcing Nodes</div>
+                        <div class="kpi-value">1,412</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-interactive-dashboard reveal-on-scroll">
+                <div class="chart-mock-box">
+                    <div class="chart-mock-title">Requirements Trend Lifecycle Logs</div>
+                    <div class="chart-bar-series">
+                        <div class="series-bar" style="height: 35%;"></div>
+                        <div class="series-bar" style="height: 55%;"></div>
+                        <div class="series-bar" style="height: 40%;"></div>
+                        <div class="series-bar highlight" style="height: 85%;"></div>
+                        <div class="series-bar" style="height: 60%;"></div>
+                        <div class="series-bar" style="height: 75%;"></div>
+                        <div class="series-bar highlight" style="height: 95%;"></div>
+                    </div>
+                </div>
+                <div class="chart-mock-box">
+                    <div class="chart-mock-title">Order Status Distribution Index</div>
+                    <div class="chart-donut-distribution">
+                        <div class="donut-mock-svg"></div>
+                        <div class="donut-legends">
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-blue);"></div> Fulfilled Matrix (60%)</div>
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-purple);"></div> Processing Verification (25%)</div>
+                            <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.1);"></div> Active Bidding (15%)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-padding" id="vendors">
+        <div class="section-center-heading reveal-on-scroll">
+            <span class="section-tagline">Vetted Supplier Base</span>
+            <h2>Network Marketplace Ecosystem</h2>
+        </div>
+        <div class="vendor-showcase-grid">
+            <div class="vendor-profile-card reveal-on-scroll">
+                <div class="vendor-card-header">
+                    <div class="vendor-title-meta">
+                        <h3>Tech Solutions Pvt Ltd</h3>
+                        <span>Hardware Infrastructure</span>
+                    </div>
+                    <div class="vendor-rating-badge">★ 4.8</div>
+                </div>
+                <div class="vendor-performance-metrics-box">
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Delivery Score</div>
+                        <div class="metric-pill-value">98%</div>
+                    </div>
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Response</div>
+                        <div class="metric-pill-value">&lt; 2 hrs</div>
+                    </div>
+                </div>
+                <div class="offered-products-tags">
+                    <div class="product-tag">Server Racks</div><div class="product-tag">Fiber arrays</div>
+                </div>
+            </div>
+            <div class="vendor-profile-card reveal-on-scroll">
+                <div class="vendor-card-header">
+                    <div class="vendor-title-meta">
+                        <h3>Apex Logistics Group</h3>
+                        <span>Global Supply Operations</span>
+                    </div>
+                    <div class="vendor-rating-badge">★ 4.6</div>
+                </div>
+                <div class="vendor-performance-metrics-box">
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Delivery Score</div>
+                        <div class="metric-pill-value">94%</div>
+                    </div>
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Response</div>
+                        <div class="metric-pill-value">&lt; 1 hr</div>
+                    </div>
+                </div>
+                <div class="offered-products-tags">
+                    <div class="product-tag">Freight Forwarding</div><div class="product-tag">Customs</div>
+                </div>
+            </div>
+            <div class="vendor-profile-card reveal-on-scroll">
+                <div class="vendor-card-header">
+                    <div class="vendor-title-meta">
+                        <h3>Stratasys Components</h3>
+                        <span>Industrial Tooling Fabrication</span>
+                    </div>
+                    <div class="vendor-rating-badge">★ 4.9</div>
+                </div>
+                <div class="vendor-performance-metrics-box">
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Delivery Score</div>
+                        <div class="metric-pill-value">99%</div>
+                    </div>
+                    <div class="metric-pill-box">
+                        <div class="metric-pill-label">Response</div>
+                        <div class="metric-pill-value">&lt; 3 hrs</div>
+                    </div>
+                </div>
+                <div class="offered-products-tags">
+                    <div class="product-tag">CNC Parts</div><div class="product-tag">Polymers</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-padding">
+        <div class="ai-visualization-panel reveal-on-scroll">
+            <div class="ai-split-layout">
+                <div class="ai-copy-block">
+                    <span class="section-tagline">Deep Learning Pass</span>
+                    <h2 style="font-family: var(--font-display); font-size: 2.2rem; color: #fff; margin-bottom: 1.2rem;">AI-Powered Vendor Intelligence</h2>
+                    <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; margin-bottom: 2rem;">The recommendation compiler runs real-time predictive analytics against incoming quotations. It weights supplier historical reliability records against current commercial metrics to compute an unambiguous match indexing configuration.</p>
+                    <div class="procure-kpi-card" style="display: inline-block;">
+                        <div class="kpi-label" style="margin-bottom: 2px;">Recommendation Compute Latency</div>
+                        <div class="kpi-value" style="font-size: 1.1rem; color: var(--accent-blue);">140ms / batch</div>
+                    </div>
+                </div>
+
+                <div class="ai-engine-metrics-list">
+                    <div class="engine-metric-row">
+                        <div class="engine-metric-meta"><span>Overall Match Indexing Target</span> <span>94%</span></div>
+                        <div class="engine-progress-bar-track"><div class="engine-progress-bar-fill" data-percentage="94%"></div></div>
+                    </div>
+                    <div class="engine-metric-row">
+                        <div class="engine-metric-meta"><span>Commercial Price Advantage Score</span> <span>91%</span></div>
+                        <div class="engine-progress-bar-track"><div class="engine-progress-bar-fill" data-percentage="91%"></div></div>
+                    </div>
+                    <div class="engine-metric-row">
+                        <div class="engine-metric-meta"><span>Contract Quality Compliance Rating</span> <span>96%</span></div>
+                        <div class="engine-progress-bar-track"><div class="engine-progress-bar-fill" data-percentage="96%"></div></div>
+                    </div>
+                    <div class="engine-metric-row">
+                        <div class="engine-metric-meta"><span>SLA Delivery Reliability Index</span> <span>98%</span></div>
+                        <div class="engine-progress-bar-track"><div class="engine-progress-bar-fill" data-percentage="98%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-padding">
+        <div class="section-center-heading reveal-on-scroll">
+            <span class="section-tagline">Validation Systems</span>
+            <h2>Trusted by Procurement Leaders</h2>
+        </div>
+        <div class="testimonials-structural-grid">
+            <div class="testimonial-glass-card reveal-on-scroll">
+                <p class="testimonial-text-quote">"VendorBridge cut our core quotation normalization cycle time down from days to under forty minutes. The layout normalizes complex multi-tier compliance elements beautifully."</p>
+                <div class="user-identity-meta-row">
+                    <div class="avatar-placeholder"></div>
+                    <div class="user-profile-info">
+                        <h4>Sarah Jenkins</h4>
+                        <p>Procurement Director, Alpha Manufacturing</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-glass-card reveal-on-scroll">
+                <p class="testimonial-text-quote">"The automated supplier mapping indices and verification protocols allow us to quickly scale production deployments into new global logistics regions without manual compliance audits."</p>
+                <div class="user-identity-meta-row">
+                    <div class="avatar-placeholder" style="background:linear-gradient(135deg, #a855f7 0%, #ec4899 100%);"></div>
+                    <div class="user-profile-info">
+                        <h4>Michael Torres</h4>
+                        <p>Global Supply Chain Lead, Vertex Automotive</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-glass-card reveal-on-scroll">
+                <p class="testimonial-text-quote">"Using the persistent tracking engine telemetry loops, we successfully uncovered and resolved 14% waste leakage in our component procurement pipelines."</p>
+                <div class="user-identity-meta-row">
+                    <div class="avatar-placeholder" style="background:linear-gradient(135deg, #10b981 0%, #3b82f6 100%);"></div>
+                    <div class="user-profile-info">
+                        <h4>Raymond Chen</h4>
+                        <p>Director of Strategic Sourcing, Horizon Energy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-padding" id="contact">
+        <div class="cta-banner-wrapper reveal-on-scroll">
+            <h2>Transform Procurement Into A Competitive Advantage</h2>
+            <p>Automate tedious supplier sourcing discovery pipelines, optimize multi-item quotation compliance reviews, and make data-driven procurement choices through VendorBridge.</p>
+            <div class="cta-buttons-row">
+                <a href="auth.html" class="btn-gradient-fill">Get Started</a>
+                <a href="auth.html" class="btn-outline-glass">Book Demo</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer-outer-wrapper">
+        <div class="container">
+            <div class="footer-links-grid">
+                <div class="footer-brand-meta">
+                    <a href="#" class="brand-logo">
+                        <div class="logo-icon"></div>
+                        VendorBridge
+                    </a>
+                    <p>Next-generation digital cloud network infrastructure layers optimizing procurement lifecycles for global companies.</p>
+                </div>
+                <div class="footer-links-column">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#">Sourcing Matrix</a></li>
+                        <li><a href="#">Recommendation Core</a></li>
+                        <li><a href="#">Telemetry Ledger</a></li>
+                        <li><a href="#">Integration Nodes</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links-column">
+                    <h4>Features</h4>
+                    <ul>
+                        <li><a href="#">Quote Normalization</a></li>
+                        <li><a href="#">Supplier Discovery</a></li>
+                        <li><a href="#">Performance Metrics</a></li>
+                        <li><a href="#">Risk Auditing</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links-column">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">Operations Profile</a></li>
+                        <li><a href="#">Trust Matrix</a></li>
+                        <li><a href="#">Network Infrastructure</a></li>
+                        <li><a href="#">Media Assets</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links-column">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">API Documentation</a></li>
+                        <li><a href="#">System Handbooks</a></li>
+                        <li><a href="#">Architecture Maps</a></li>
+                        <li><a href="#">Support Channels</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom-meta-row">
+                <span>VendorBridge &copy; 2026. All industrial protocols secure.</span>
+                <div class="footer-social-icons-box">
+                    <a href="#">Twitter</a>
+                    <a href="#">GitHub</a>
+                    <a href="#">LinkedIn</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Adjust the header background styling based on scroll offsets
+        const navbarNodeElement = document.getElementById('stickyNavbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                navbarNodeElement.classList.add('scrolled');
+            } else {
+                navbarNodeElement.classList.remove('scrolled');
+            }
+        });
+
+        // Initialize animations on element load events
+        window.addEventListener('DOMContentLoaded', () => {
+            // Animate internal dashboard visualization chart bars smoothly
+            setTimeout(() => {
+                const chartBarsList = document.querySelectorAll('.series-bar');
+                chartBarsList.forEach(bar => {
+                    const baseTargetHeight = bar.style.height;
+                    bar.style.height = baseTargetHeight;
+                });
+            }, 300);
+
+            // Trigger scroll visibility tracker routines
+            initializeScrollRevealTracking();
+        });
+
+        // Intersection Observer Engine to trigger CSS animations when components enter the viewport
+        function initializeScrollRevealTracking() {
+            const elementsToReveal = document.querySelectorAll('.reveal-on-scroll');
+            const intersectionObserverOptions = {
+                root: null,
+                threshold: 0.1,
+                rootMargin: '0px 0px -40px 0px'
+            };
+
+            const revealObserver = new IntersectionObserver((observedEntries, selfObserver) => {
+                observedEntries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        
+                        // If current element is the AI visualization panel, cascade the inner gauge fill animation loops
+                        if (entry.target.classList.contains('ai-visualization-panel')) {
+                            animateInnerProgressGauges(entry.target);
+                        }
+                        
+                        selfObserver.unobserve(entry.target);
+                    }
+                });
+            }, intersectionObserverOptions);
+
+            elementsToReveal.forEach(element => revealObserver.observe(element));
+        }
+
+        // Animate progress indicators inside the AI matching engine section view parameters
+        function animateInnerProgressGauges(parentElementNode) {
+            const progressFills = parentElementNode.querySelectorAll('.engine-progress-bar-fill');
+            setTimeout(() => {
+                progressFills.forEach(fill => {
+                    const calculatedTargetPercentage = fill.getAttribute('data-percentage');
+                    fill.style.width = calculatedTargetPercentage;
+                });
+            }, 200);
+        }
+    </script>
+</body>
+</html>

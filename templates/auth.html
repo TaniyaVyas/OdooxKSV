@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VendorBridge — Secure Enterprise Authentication</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050816;
+            --panel-bg: rgba(10, 15, 30, 0.7);
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --glow-blue: rgba(59, 130, 246, 0.15);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-display: 'Space Grotesk', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Split-Screen Layout Blueprints */
+        .split-viewport {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* ==================== LEFT SIDE: BRAND EXPERIENCE (55%) ==================== */
+        .brand-side {
+            width: 55%;
+            height: 100%;
+            background: radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.12), transparent 45%),
+                        radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.12), transparent 45%);
+            border-right: 1px solid var(--panel-border);
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo-frame {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 22px;
+            height: 22px;
+            background: var(--accent-gradient);
+            border-radius: 5px;
+            box-shadow: 0 0 12px var(--accent-blue);
+        }
+
+        .copy-block {
+            max-width: 540px;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .copy-block h1 {
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 60%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .copy-block p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.55;
+        }
+
+        /* Interactive Dynamic Procurement Mockup Canvas */
+        .mockup-canvas {
+            flex: 1;
+            position: relative;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .central-dashboard-panel {
+            background: radial-gradient(circle at top left, rgba(255,255,255,0.03), transparent), var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            width: 90%;
+            max-width: 580px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: absolute;
+            top: 15%;
+            left: 5%;
+            z-index: 2;
+        }
+
+        .kpi-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-block-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .kpi-lbl { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 2px; }
+        .kpi-val { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: #fff; }
+
+        .ai-recommendation-block {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.04) 0%, rgba(139, 92, 246, 0.04) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .ai-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        .ai-tag-pill {
+            background: rgba(139, 92, 246, 0.15);
+            color: #c084fc;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .ai-vendor-meta {
+            display: grid;
+            grid-template-columns: 1.5fr repeat(3, 1fr);
+            gap: 10px;
+        }
+        .ai-vendor-meta h4 { font-size: 0.95rem; color: #fff; }
+        .ai-vendor-meta p { font-size: 0.75rem; color: var(--text-muted); }
+        .meta-cell { display: flex; flex-direction: column; }
+        .meta-lbl { font-size: 0.68rem; color: var(--text-muted); }
+        .meta-val { font-size: 0.85rem; font-weight: 600; color: #fff; }
+
+        /* Floating Procurement Pipeline Elements */
+        .floating-procure-card {
+            position: absolute;
+            background: rgba(15, 22, 42, 0.75);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 3;
+            animation: subtleFloat 6s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .f-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-blue); margin-bottom: 4px; font-weight: 600; }
+        .f-title { font-size: 0.88rem; font-weight: 600; color: #fff; }
+        .f-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+        .card-delta-1 { top: 5%; right: 12%; animation-delay: 0s; }
+        .card-delta-2 { bottom: 35%; left: -2%; animation-delay: 1.5s; color: var(--success); }
+        .card-delta-3 { bottom: 12%; right: 8%; animation-delay: 3s; }
+        .card-delta-4 { top: 52%; right: -5%; animation-delay: 4.5s; }
+
+        @keyframes subtleFloat {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(0.5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* SVG Animated Network Workflow Pipeline Lines */
+        .workflow-vector-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .pipeline-path {
+            stroke: rgba(59, 130, 246, 0.15);
+            stroke-dasharray: 8 4;
+            animation: dashFlow 30s linear infinite;
+        }
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -1000; }
+        }
+
+        .brand-footer-text {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ==================== RIGHT SIDE: AUTHENTICATION PANEL (45%) ==================== */
+        .auth-side {
+            width: 45%;
+            height: 100%;
+            background-color: #03050d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        /* Container Panel */
+        .auth-panel-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            position: relative;
+            overflow: hidden;
+            transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Dynamic Sliding Wrapper Canvas */
+        .forms-outer-slider {
+            display: flex;
+            width: 200%;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Panel Class mode switch triggers */
+        .auth-panel-card.registration-active {
+            max-width: 520px; 
+        }
+        .auth-panel-card.registration-active .forms-outer-slider {
+            transform: translateX(-50%);
+        }
+
+        .auth-form-container {
+            width: 50%;
+            padding: 0 4px;
+            transition: opacity 0.4s ease;
+        }
+
+        .auth-panel-card:not(.registration-active) .signup-form-segment { opacity: 0; pointer-events: none; }
+        .auth-panel-card.registration-active .login-form-segment { opacity: 0; pointer-events: none; }
+
+        .auth-form-header {
+            margin-bottom: 2rem;
+        }
+
+        .auth-form-header h2 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #fff;
+            margin-bottom: 0.4rem;
+        }
+
+        .auth-form-header p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.4;
+        }
+
+        .switch-trigger-btn {
+            color: var(--accent-blue);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .switch-trigger-btn:hover { text-decoration: underline; }
+
+        /* Form Grid Configuration styling */
+        .form-grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.1rem;
+        }
+        .form-grid-layout.split-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .input-group-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .input-group-item.span-full { grid-column: span 2; }
+
+        .input-group-item label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .field-input-ctrl {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+        }
+
+        .field-input-ctrl:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+        }
+
+        select.field-input-ctrl {
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+        select.field-input-ctrl option {
+            background-color: #0c1024;
+            color: var(--text-main);
+        }
+
+        .options-row-alignment {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            margin-top: 0.4rem;
+        }
+
+        .checkbox-label-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .checkbox-label-wrapper input {
+            accent-color: var(--accent-blue);
+            width: 14px;
+            height: 14px;
+        }
+
+        .forgot-pass-anchor {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .forgot-pass-anchor:hover { color: #fff; }
+
+        /* Action Buttons architecture */
+        .btn-submit-action {
+            width: 100%;
+            background: var(--accent-gradient);
+            color: #fff;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+            transition: transform 0.25s, box-shadow 0.25s;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-submit-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+        .btn-submit-action:active { transform: translateY(0); }
+
+        /* Feedback notification system toast banner inside authentication card */
+        .toast-popup-notification {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            background: rgba(10, 12, 22, 0.95);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateY(150%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 50;
+        }
+        .toast-popup-notification.visible { transform: translateY(0); }
+        .toast-popup-notification.success { border-color: var(--success); color: var(--success); }
+
+        @media (max-width: 1024px) {
+            .brand-side { display: none; }
+            .auth-side { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="split-viewport">
+        
+        <section class="brand-side">
+            
+            <svg class="workflow-vector-svg">
+                <path class="pipeline-path" d="M 50,100 Q 250,50 400,200 T 600,450" fill="none" stroke-width="1.5"/>
+                <path class="pipeline-path" d="M 100,550 Q 300,400 200,200 T 550,100" fill="none" stroke-width="1.5" style="animation-duration: 40s; stroke-color: var(--accent-purple);"/>
+            </svg>
+
+            <header class="brand-header-row">
+                <a href="#" class="logo-frame">
+                    <div class="logo-icon"></div>
+                    VendorBridge
+                </a>
+            </header>
+
+            <div class="copy-block">
+                <h1>Smarter Procurement<br>Starts Here.</h1>
+                <p>Manage enterprise vendor networks, evaluate distributed quotation parameters, track transactional purchases, and make highly optimized sourcing choices backed by native AI recommendation models.</p>
+            </div>
+
+            <div class="mockup-canvas">
+                
+                <div class="central-dashboard-panel">
+                    <div class="kpi-mini-grid">
+                        <div class="kpi-block-item">
+                            <span class="kpi-lbl">Total Vendors</span>
+                            <span class="kpi-val">512</span>
+                        </div>
+                        <div class="kpi-block-item">
+                            <span class="kpi-lbl">Active RFQs</span>
+                            <span class="kpi-val">34</span>
+                        </div>
+                        <div class="kpi-block-item">
+                            <span class="kpi-lbl">Quotes Recv</span>
+                            <span class="kpi-val">1,204</span>
+                        </div>
+                        <div class="kpi-block-item">
+                            <span class="kpi-lbl">Orders Gen</span>
+                            <span class="kpi-val">842</span>
+                        </div>
+                    </div>
+
+                    <div class="ai-recommendation-block">
+                        <div class="ai-header-row">
+                            <span class="ai-tag-pill">AI Recommended Vendor</span>
+                            <span class="kpi-lbl" style="color: var(--success); font-weight: 600;">98% Reliability</span>
+                        </div>
+                        <div class="ai-vendor-meta">
+                            <div>
+                                <h4>Tech Solutions Pvt Ltd</h4>
+                                <p style="font-size:0.68rem;">Hardware Infrastructure</p>
+                            </div>
+                            <div class="meta-cell">
+                                <span class="meta-lbl">Match Score</span>
+                                <span class="meta-val" style="color:var(--accent-purple);">94%</span>
+                            </div>
+                            <div class="meta-cell">
+                                <span class="meta-lbl">Price Score</span>
+                                <span class="meta-val">91%</span>
+                            </div>
+                            <div class="meta-cell">
+                                <span class="meta-lbl">Rating</span>
+                                <span class="meta-val" style="color:var(--warning);">★ 4.8</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="floating-procure-card card-delta-1">
+                    <div class="f-label">Requirement Posted</div>
+                    <div class="f-title">Laptop Procurement</div>
+                    <div class="f-meta">Budget: ₹500,000 &bull; <span style="color:var(--accent-blue);">Open</span></div>
+                </div>
+
+                <div class="floating-procure-card card-delta-2">
+                    <div class="f-label" style="color:var(--success);">Quotation Received</div>
+                    <div class="f-title">ABC Technologies</div>
+                    <div class="f-meta" style="color:#fff; font-weight:600;">₹472,000</div>
+                </div>
+
+                <div class="floating-procure-card card-delta-3">
+                    <div class="f-label" style="color:var(--accent-purple);">Order Generated</div>
+                    <div class="f-title">PO-2026-8942</div>
+                    <div class="f-meta" style="color:var(--success);">Completed</div>
+                </div>
+
+                <div class="floating-procure-card card-delta-4">
+                    <div class="f-label">Vendor Performance</div>
+                    <div class="f-title">Stratasys Ltd</div>
+                    <div class="f-meta" style="color:var(--success);">98% Reliability Rating</div>
+                </div>
+
+            </div>
+
+            <footer class="brand-footer-text">
+                &copy; 2026 VendorBridge Technologies Inc. Secure multi-party processing node handshake active.
+            </footer>
+        </section>
+
+        <main class="auth-side">
+            
+            <div class="auth-panel-card" id="authPanelCard">
+                <div class="forms-outer-slider">
+                    
+                    <div class="auth-form-container login-form-segment">
+                        <div class="auth-form-header">
+                            <h2>Welcome Back</h2>
+                            <p>Sign in to continue managing your procurement ecosystem.</p>
+                        </div>
+                        
+                        <form id="loginForm" onsubmit="handleFormSubmission(event, 'login')">
+                            <div class="form-grid-layout">
+                                <div class="input-group-item">
+                                    <label>Email Address</label>
+                                    <input type="email" class="field-input-ctrl" placeholder="name@company.com" required>
+                                </div>
+                                <div class="input-group-item">
+                                    <label>Password</label>
+                                    <input type="password" class="field-input-ctrl" placeholder="••••••••••••" required>
+                                </div>
+                            </div>
+
+                            <div class="options-row-alignment">
+                                <label class="checkbox-label-wrapper">
+                                    <input type="checkbox"> Remember gateway
+                                </label>
+                                <a href="#" class="forgot-pass-anchor">Forgot password?</a>
+                            </div>
+
+                            <button type="submit" class="btn-submit-action">
+                                Sign In
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </button>
+                        </form>
+
+                        <div style="text-align: center; margin-top: 2rem; font-size: 0.85rem; color: var(--text-muted);">
+                            Don't have an account? <span class="switch-trigger-btn" onclick="toggleFormMatrixMode(true)">Create Account</span>
+                        </div>
+                    </div>
+
+                    <div class="auth-form-container signup-form-segment">
+                        <div class="auth-form-header">
+                            <h2>Create Your Account</h2>
+                            <p>Start transforming procurement with VendorBridge platform instances.</p>
+                        </div>
+                        
+                        <form id="signupForm" onsubmit="handleFormSubmission(event, 'signup')">
+                            <div class="form-grid-layout split-row">
+                                <div class="input-group-item">
+                                    <label>Full Name</label>
+                                    <input type="text" class="field-input-ctrl" placeholder="John Doe" required>
+                                </div>
+                                <div class="input-group-item">
+                                    <label>Company Name</label>
+                                    <input type="text" class="field-input-ctrl" placeholder="Enterprise Corp" required>
+                                </div>
+                                <div class="input-group-item">
+                                    <label>Email Address</label>
+                                    <input type="email" class="field-input-ctrl" placeholder="name@company.com" required>
+                                </div>
+                                <div class="input-group-item">
+                                    <label>Phone Number</label>
+                                    <input type="tel" class="field-input-ctrl" placeholder="+91 98765 43210" required>
+                                </div>
+                                <div class="input-group-item">
+                                    <label>Password</label>
+                                    <input type="password" class="field-input-ctrl" placeholder="••••••••" required>
+                                </div>
+                                <div class="input-group-item">
+                                    <label>Confirm Password</label>
+                                    <input type="password" class="field-input-ctrl" placeholder="••••••••" required>
+                                </div>
+                                <div class="input-group-item span-full">
+                                    <label>Operational Domain Role Profile</label>
+                                    <select class="field-input-ctrl" id="roleSelector" required>
+                                        <option value="" disabled selected>Select systemic profile...</option>
+                                        <option value="buyer">Buyer (Enterprise Procurement)</option>
+                                        <option value="vendor">Vendor (Fulfillment Supplier)</option>
+                                        <option value="admin">Platform Administrator</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="options-row-alignment" style="margin-top: 1rem;">
+                                <label class="checkbox-label-wrapper">
+                                    <input type="checkbox" required> I accept the operational Terms & Conditions matrix.
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn-submit-action">
+                                Create Account
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
+                            </button>
+                        </form>
+
+                        <div style="text-align: center; margin-top: 2rem; font-size: 0.85rem; color: var(--text-muted);">
+                            Already have an account? <span class="switch-trigger-btn" onclick="toggleFormMatrixMode(false)">Sign In</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="toast-popup-notification success" id="formToastFeedback">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span id="toastMessageValue">Handshake verified. Accessing matrix portal...</span>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        // Check URL parameters for signup mode
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'signup') {
+            document.addEventListener('DOMContentLoaded', function() {
+                toggleFormMatrixMode(true);
+            });
+        }
+
+        // Adjust widths and execute sliding animations cleanly between panels vectors
+        function toggleFormMatrixMode(activateSignupCanvas) {
+            const masterPanelCard = document.getElementById('authPanelCard');
+            if (activateSignupCanvas) {
+                masterPanelCard.classList.add('registration-active');
+            } else {
+                masterPanelCard.classList.remove('registration-active');
+            }
+        }
+
+        // Capture form context details and submit to backend API
+        function handleFormSubmission(event, modeType) {
+
+event.preventDefault();
+
+const toast = document.getElementById('formToastFeedback');
+const toastMsg = document.getElementById('toastMessageValue');
+
+toast.classList.add('success');
+
+if (modeType === 'login') {
+
+    toastMsg.innerText =
+        "Login successful. Redirecting to dashboard...";
+
+    toast.classList.add('visible');
+
+    localStorage.setItem(
+        "loggedIn",
+        "true"
+    );
+
+    setTimeout(() => {
+
+        window.location.href =
+            "/dashboard-page";
+
+    }, 1500);
+
+} else {
+
+    const form =
+        document.getElementById('signupForm');
+
+    const inputs =
+        form.querySelectorAll('.field-input-ctrl');
+
+    const password =
+        inputs[4].value;
+
+    const confirmPassword =
+        inputs[5].value;
+
+    if (password !== confirmPassword) {
+
+        toast.classList.remove('success');
+
+        toastMsg.innerText =
+            "Passwords do not match";
+
+        toast.classList.add('visible');
+
+        return;
+    }
+
+    toastMsg.innerText =
+        "Account created successfully. Redirecting...";
+
+    toast.classList.add('visible');
+
+    localStorage.setItem(
+        "loggedIn",
+        "true"
+    );
+
+    setTimeout(() => {
+
+        window.location.href =
+            "/dashboard-page";
+
+    }, 1500);
+
+}
+}
+
+    </script>
+</body>
+</html>
